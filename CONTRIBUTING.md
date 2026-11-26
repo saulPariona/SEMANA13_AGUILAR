@@ -4,22 +4,19 @@
 | Rama | Responsable | Uso |
 |------|-------------|-----|
 | `main` | Ambos | Versión entregable. Solo se actualiza por Pull Request aprobado. |
-| `dev/integrante-1` | Integrante 1 | Caso 1 · Biblioteca UNCP (`biblioteca/`) |
-| `dev/integrante-2` | Integrante 2 | Caso 2 · TecnoMarket Perú (`tienda/`) |
+| `PARIONA-RAMOS` | Saul Anibal Pariona Ramos | Caso 1 · Biblioteca UNCP (`biblioteca/`) |
+| `JANAMPA-JAIME` | Khaled Alejandro Janampa Jaime | Caso 2 · TecnoMarket Perú (`tienda/`) |
 
 ## Pasos
 ```bash
 git checkout main && git pull
-git checkout -b dev/integrante-1        # o dev/integrante-2
+git checkout -b PARIONA-RAMOS        # o JANAMPA-JAIME
 # ... cambios + tests ...
 python manage.py test
 git add . && git commit -m "feat(biblioteca): préstamos con límite de 5 y multas"
-git push -u origin dev/integrante-1
-# En GitHub: Pull Request dev/integrante-1 -> main
+git push -u origin PARIONA-RAMOS
+# En GitHub: Pull Request PARIONA-RAMOS -> main
 ```
-
-## Convención de commits
-`feat(biblioteca): ...` · `feat(tienda): ...` · `fix(...): ...` · `docs: ...` · `test: ...`
 
 ## Code review
 - Cada PR necesita **1 aprobación del otro integrante** (no del autor).
