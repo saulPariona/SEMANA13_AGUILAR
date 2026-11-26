@@ -1,0 +1,15 @@
+# Entorno virtual y base de datos local
+venv/
+.venv/
+db.sqlite3
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Logs, cobertura y artefactos generados
+logs/
+.coverage
+htmlcov/
+schema.yml

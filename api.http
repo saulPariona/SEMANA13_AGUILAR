@@ -1,0 +1,162 @@
+@base = http://127.0.0.1:8000/api
+# Pegue aquí los tokens obtenidos con POST /auth/token/
+@tokenBiblio = PEGAR_TOKEN_BIBLIOTECARIO
+@tokenLector = PEGAR_TOKEN_LECTOR
+@tokenCliente = PEGAR_TOKEN_CLIENTE
+@tokenVendedor = PEGAR_TOKEN_VENDEDOR
+
+### Raíz navegable (HATEOAS)
+GET {{base}}/
+
+############################################################ AUTENTICACIÓN
+### Token DRF (expira en TOKEN_EXPIRATION_HOURS)
+POST {{base}}/auth/token/
+Content-Type: application/json
+
+{"username": "bibliotecario", "password": "Biblio2026!"}
+
+### JWT para apps móviles
+POST {{base}}/auth/jwt/
+Content-Type: application/json
+
+{"username": "cli_rmendoza", "password": "Cliente2026!"}
+
+############################################################ CASO 1 · BIBLIOTECA UNCP
+### Catálogo público paginado
+GET {{base}}/libros/
+
+### Filtros + búsqueda + orden
+GET {{base}}/libros/?categoria=ingenieria&año_gte=2020&disponible=true&ordering=-año
+
+### Búsqueda por título/autor
+GET {{base}}/libros/?search=algoritmos
+
+### Detalle con autor anidado
+GET {{base}}/libros/1/
+
+### Crear libro (bibliotecario/admin)
+POST {{base}}/libros/
+Authorization: Token {{tokenBiblio}}
+Content-Type: application/json
+
+{"isbn": "978-0135957059", "titulo": "The Pragmatic Programmer", "autor_id": 10, "editorial": "Addison-Wesley",
+ "anio": 2019, "categoria": "ingenieria", "stock": 2, "estante": "B-31", "piso": 2}
+
+### Revistas científicas
+GET {{base}}/revistas/?area=medicina
+
+### Registrar préstamo (bibliotecario)
+POST {{base}}/prestamos/
+Authorization: Token {{tokenBiblio}}
+Content-Type: application/json
+
+{"usuario": 6, "libro": 10}
+
+### Devolver préstamo
+POST {{base}}/prestamos/1/devolver/
+Authorization: Token {{tokenBiblio}}
+
+### Préstamos vencidos (con multa S/ 2.00 por día)
+GET {{base}}/prestamos/vencidos/
+Authorization: Token {{tokenBiblio}}
+
+### Mis préstamos (lector)
+GET {{base}}/prestamos/
+Authorization: Token {{tokenLector}}
+
+### Perfil del usuario autenticado
+GET {{base}}/usuarios/perfil/
+Authorization: Token {{tokenLector}}
+
+### Vista pública de otro usuario
+GET {{base}}/usuarios/7/
+
+### Reservar libro (docente / investigador)
+POST {{base}}/libros/9/reservar/
+Authorization: Token {{tokenLector}}
+
+############################################################ CASO 2 · TECNOMARKET PERÚ
+### Catálogo con filtros avanzados
+GET {{base}}/productos/?categoria=laptops&precio_min=500&precio_max=6000&disponible=true&ordering=-precio
+
+### Búsqueda full-text (SearchRateThrottle)
+GET {{base}}/productos/?search=gaming laptop
+
+### Ordenar por rating
+GET {{base}}/productos/?ordering=-rating_promedio
+
+### Detalle con especificaciones
+GET {{base}}/productos/1/
+
+### Reseñas de un producto
+GET {{base}}/productos/1/reseñas/
+
+### Crear producto (vendedor aprobado)
+POST {{base}}/productos/
+Authorization: Token {{tokenVendedor}}
+Content-Type: application/json
+
+{"sku": "MON-LG-27", "nombre": "Monitor LG UltraGear 27", "descripcion": "Monitor IPS 144 Hz", "marca": "LG",
+ "categoria_id": 4, "precio": "1099.00", "descuento": 5, "stock": 7,
+ "especificaciones": {"panel": "IPS", "frecuencia": "144 Hz"}, "imagenes_urls": ["https://cdn.tecnomarket.pe/img/lg27.jpg"]}
+
+### Ver carrito
+GET {{base}}/carrito/
+Authorization: Token {{tokenCliente}}
+
+### Agregar al carrito
+POST {{base}}/carrito/agregar/
+Authorization: Token {{tokenCliente}}
+Content-Type: application/json
+
+{"producto": 2, "cantidad": 1}
+
+### Aplicar cupón
+POST {{base}}/carrito/aplicar-cupon/
+Authorization: Token {{tokenCliente}}
+Content-Type: application/json
+
+{"codigo": "CYBERWOW"}
+
+### Checkout -> orden
+POST {{base}}/carrito/checkout/
+Authorization: Token {{tokenCliente}}
+Content-Type: application/json
+
+{"direccion_envio": "Av. Javier Prado Este 4200, Surco, Lima", "metodo_pago": "culqi"}
+
+### Mis órdenes
+GET {{base}}/ordenes/mis-ordenes/
+Authorization: Token {{tokenCliente}}
+
+### Cambiar estado (vendedor del producto / admin)
+PATCH {{base}}/ordenes/1/
+Authorization: Token {{tokenVendedor}}
+Content-Type: application/json
+
+{"estado": "enviada"}
+
+### Cancelar orden pendiente
+POST {{base}}/ordenes/4/cancelar/
+Authorization: Token {{tokenCliente}}
+
+### Crear reseña (solo compra verificada)
+POST {{base}}/reseñas/
+Authorization: Token {{tokenCliente}}
+Content-Type: application/json
+
+{"producto": 1, "calificacion": 5, "titulo": "Excelente", "comentario": "Llegó en 3 días."}
+
+############################################################ CORS / DOCS
+### Preflight desde el campus virtual
+OPTIONS {{base}}/libros/
+Origin: https://campus.uncp.edu.pe
+Access-Control-Request-Method: GET
+
+### Preflight desde la app de TecnoMarket
+OPTIONS {{base}}/productos/
+Origin: https://app.tecnomarket.pe
+Access-Control-Request-Method: POST
+
+### Esquema OpenAPI
+GET {{base}}/schema/
